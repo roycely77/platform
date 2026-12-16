@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="每日行情报告、公募基金内容选题与年度金融大事记展示版">
+  <title>对冲基金｜金融内容研究系统</title>
+  <style>
+    :root {
+      --forest: #10261f;
+      --forest-2: #17372c;
+      --forest-3: #214d3a;
+      --gold: #dfb56e;
+      --gold-dark: #a66c2b;
+      --paper: #f3f0e9;
+      --card: #fff;
+      --ink: #20372e;
+      --muted: #6f7d76;
+      --line: #ddd8cb;
+      --green-soft: #edf5f0;
+      --gold-soft: #f7f0e5;
+      --shadow: 0 14px 38px rgba(25, 52, 43, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 282px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 30px 22px 22px;
+      background: var(--forest);
+      color: #f7f4ec;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d7aa62;
+      border-radius: 50%;
+      color: #e4be7d;
+      font: 14px Georgia, serif;
+      letter-spacing: .08em;
+    }
+    .brand-copy { display: grid; gap: 3px; }
+    .brand-copy strong { font: 18px Georgia, "Songti SC", serif; letter-spacing: .08em; }
+    .brand-copy small { color: #9eb0a9; font-size: 11px; letter-spacing: .09em; }
+    .nav-label { margin: 64px 10px 14px; color: #748b82; font-size: 10px; letter-spacing: .18em; }
+    .nav { display: grid; gap: 8px; }
+    .nav button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 10px;
+      padding: 15px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: #cbd5d0;
+      text-align: left;
+    }
+    .nav button > span { padding-top: 2px; color: #6e897f; font: 11px Georgia, serif; }
+    .nav button div { display: grid; gap: 4px; }
+    .nav button strong { font-size: 14px; }
+    .nav button small { color: #80958d; font-size: 11px; line-height: 1.4; }
+    .nav button:hover { background: rgba(255, 255, 255, .04); }
+    .nav button.active { border-color: rgba(222, 180, 112, .35); background: var(--forest-2); color: #fff; }
+    .nav button.active > span { color: var(--gold); }
+    .side-note {
+      margin-top: auto;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .03);
+    }
+    .side-note strong { display: block; margin-bottom: 5px; font-size: 12px; }
+    .side-note small { color: #81978e; font-size: 10.5px; line-height: 1.6; }
+    .dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #64c497; box-shadow: 0 0 0 4px rgba(100, 196, 151, .12); }
+
+    main { min-width: 0; padding: 34px 40px 48px; }
+    .topbar { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
+    .eyebrow { color: var(--gold-dark); font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+    .topbar h1 { margin: 4px 0 0; font: 31px/1.2 Georgia, "Songti SC", serif; letter-spacing: -.025em; }
+    .topbar p { margin: 5px 0 0; color: #718079; font-size: 13px; }
+    .status { display: flex; align-items: center; gap: 10px; color: #607068; font-size: 12px; }
+    .static-badge { padding: 7px 10px; border: 1px solid #d4c5a8; border-radius: 999px; background: #fffaf1; color: #8a5c26; font-size: 10px; font-weight: 800; }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fade .2s ease; }
+    @keyframes fade { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 30px;
+      padding: 32px;
+      border: 1px solid #22483a;
+      border-radius: 18px;
+      background: var(--forest-2);
+      color: #fff;
+      box-shadow: 0 18px 45px rgba(25, 52, 43, .12);
+    }
+    .hero-copy { max-width: 760px; }
+    .hero .eyebrow { color: var(--gold); }
+    .hero h2 { margin: 12px 0 10px; font: 34px/1.18 Georgia, "Songti SC", serif; letter-spacing: -.03em; }
+    .hero p { margin: 0; color: #b8c7c0; font-size: 14px; line-height: 1.75; }
+    .hero-count { min-width: 160px; text-align: right; }
+    .hero-count strong { display: block; color: var(--gold); font: 54px/1 Georgia, serif; }
+    .hero-count span { display: block; margin-top: 7px; font-size: 12px; }
+    .hero-count small { color: #91a59d; font-size: 10px; }
+    .button { padding: 11px 16px; border: 1px solid var(--gold); border-radius: 9px; background: var(--gold); color: #183128; font-size: 12px; font-weight: 800; }
+    .button.ghost { background: transparent; color: #f0d6aa; }
+
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.55); }
+    .facts div { padding: 15px 17px; border-right: 1px solid var(--line); }
+    .facts div:last-child { border-right: 0; }
+    .facts span { display: block; color: #89928d; font-size: 9px; }
+    .facts strong { display: block; margin-top: 6px; color: #30473d; font-size: 12px; }
+    .section-title { display: flex; justify-content: space-between; align-items: end; margin: 30px 2px 13px; }
+    .section-title h2 { margin: 4px 0 0; font: 21px Georgia, "Songti SC", serif; }
+    .section-title small { color: #7b8881; font-size: 11px; }
+    .markets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .market { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #faf8f3; }
+    .market-head { display: flex; justify-content: space-between; color: #89928d; font-size: 11px; }
+    .market h3 { margin: 26px 0 7px; font: 19px Georgia, serif; }
+    .market strong { display: block; font: 28px Georgia, serif; }
+    .market p { margin: 8px 0 0; color: #7f8984; font-size: 11px; }
+    .empty {
+      padding: 42px 24px;
+      border: 1px dashed #cbc4b7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.48);
+      text-align: center;
+    }
+    .empty strong { font: 19px Georgia, "Songti SC", serif; }
+    .empty p { margin: 8px auto 0; max-width: 560px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    .content-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 18px; }
+    .content-tabs button { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.55); color: #697770; }
+    .content-tabs button strong, .content-tabs button small { display: block; }
+    .content-tabs button strong { font-size: 11px; }
+    .content-tabs button small { margin-top: 3px; color: #9a9f9c; font-size: 9px; }
+    .content-tabs button.active { border-color: #376b55; background: #fff; color: #2b5946; box-shadow: 0 6px 18px rgba(28,52,43,.05); }
+    .idea-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    .idea {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid #dcd6c9;
+      border-top: 3px solid #b98243;
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 6px 22px rgba(28,52,43,.04);
+    }
+    .idea-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { padding: 4px 7px; border-radius: 999px; background: var(--green-soft); color: #2a684d; font-size: 9px; font-weight: 800; }
+    .pill.gold { background: var(--gold-soft); color: #8a5c26; }
+    .idea h3 { margin: 13px 0 8px; font: 17px/1.4 Georgia, "Songti SC", serif; }
+    .idea > p { min-height: 68px; margin: 0; color: #6d7b74; font-size: 10.5px; line-height: 1.65; }
+    .scoreline { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+    .scoreline span { padding: 4px 6px; border-radius: 5px; background: #f3f1eb; color: #78837e; font-size: 8.5px; }
+    .source { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #ece8df; }
+    .source small { overflow: hidden; color: #87908c; font-size: 8.5px; text-overflow: ellipsis; white-space: nowrap; }
+    .source a { flex: 0 0 auto; color: #2f6c51; font-size: 9px; font-weight: 800; }
+    details { margin-top: 10px; }
+    summary { color: #2f6c51; font-size: 9.5px; font-weight: 800; cursor: pointer; }
+    details p { margin: 8px 0 0; color: #68756f; font-size: 10px; line-height: 1.6; }
+
+    .subview { display: none; }
+    .subview.active { display: block; }
+    .library { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .library article { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .library h3 { margin: 10px 0 7px; font: 18px/1.4 Georgia, "Songti SC", serif; }
+    .library p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .library .count { color: var(--gold-dark); font: 32px Georgia, serif; }
+
+    .timeline { position: relative; display: grid; gap: 16px; margin-top: 24px; }
+    .timeline::before { content: ""; position: absolute; top: 0; bottom: 0; left: 100px; width: 1px; background: #cfc8ba; }
+    .event { position: relative; display: grid; grid-template-columns: 78px 24px 1fr; gap: 13px; }
+    .event-date { padding-top: 16px; text-align: right; color: #775329; font: 16px Georgia, serif; }
+    .node { z-index: 1; width: 11px; height: 11px; margin: 20px auto 0; border: 3px solid var(--paper); border-radius: 50%; background: #b78245; box-shadow: 0 0 0 1px #b78245; }
+    .event-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .event-card h3 { margin: 9px 0; font: 19px Georgia, "Songti SC", serif; }
+    .event-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .notice { margin-top: 22px; padding: 14px 16px; border: 1px solid #d7c39f; border-radius: 10px; background: #fffaf1; color: #78552c; font-size: 11px; line-height: 1.65; }
+    footer { margin-top: 32px; color: #87908c; font-size: 10px; text-align: right; }
+
+    @media (max-width: 1120px) {
+      .idea-grid { grid-template-columns: repeat(2, 1fr); }
+      .library { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; padding: 18px; }
+      .nav-label, .side-note { display: none; }
+      .nav { grid-template-columns: repeat(3, 1fr); margin-top: 18px; }
+      .nav button { grid-template-columns: 1fr; }
+      .nav button > span, .nav button small { display: none; }
+      main { padding: 24px 18px 40px; }
+      .markets { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .topbar { display: block; }
+      .status { margin-top: 12px; }
+      .hero { align-items: stretch; flex-direction: column; padding: 24px; }
+      .hero h2 { font-size: 28px; }
+      .hero-count { text-align: left; }
+      .facts { grid-template-columns: repeat(2, 1fr); }
+      .facts div:nth-child(2) { border-right: 0; }
+      .facts div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .markets, .idea-grid, .content-tabs { grid-template-columns: 1fr; }
+      .section-title small { display: none; }
+      .timeline::before { left: 13px; }
+      .event { grid-template-columns: 26px 1fr; gap: 7px; }
+      .event-date { grid-column: 2; text-align: left; padding: 0 0 0 8px; }
+      .node { grid-column: 1; grid-row: 1 / span 2; margin-top: 4px; }
+      .event-card { grid-column: 2; padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">HF</span>
+        <div class="brand-copy"><strong>对冲基金</strong><small>金融内容研究系统</small></div>
+      </div>
+      <p class="nav-label">核心工作流</p>
+      <nav class="nav" aria-label="核心工作流">
+        <button class="active" data-view="report"><span>01</span><div><strong>每日行情报告</strong><small>行情、异动与买方结论</small></div></button>
+        <button data-view="ideas"><span>02</span><div><strong>热点选题工坊</strong><small>公募基金文章与视频选题</small></div></button>
+        <button data-view="timeline"><span>03</span><div><strong>年度金融大事记</strong><small>时间线、权威来源与视频</small></div></button>
+      </nav>
+      <div class="side-note"><strong><span class="dot"></span>&nbsp;&nbsp;证据优先</strong><small>行情、政策和视频保留原始来源，观点与事实分开。此文件为静态展示版。</small></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><span class="eyebrow">RESEARCH &amp; CONTENT DESK</span><h1 id="page-title">每日行情报告</h1><p id="page-subtitle">行情、异动与买方结论</p></div>
+        <div class="status"><span class="dot"></span><span>公开展示版</span><span class="static-badge">STATIC HTML</span></div>
+      </header>
+
+      <section class="view active" id="report">
+        <div class="hero">
+          <div class="hero-copy"><span class="eyebrow">DAILY MARKET BRIEF</span><h2>先把行情事实整理清楚，再进入内容判断</h2><p>汇总中国内地、香港、美国、日本、韩国和中国台湾市场信息，为公募基金内容生产提供可回溯的行情底稿。</p></div>
+          <div><button class="button" type="button" data-static-action>生成今日行情报告</button> <button class="button ghost" type="button" data-static-action>刷新行情</button></div>
+        </div>
+        <div class="facts"><div><span>最近报告</span><strong>尚未生成</strong></div><div><span>覆盖市场</span><strong>中・港・美・日・韩・台</strong></div><div><span>行情口径</span><strong>最近已完成交易日</strong></div><div><span>展示模式</span><strong>静态样例</strong></div></div>
+        <div class="section-title"><div><span class="eyebrow">MARKET PULSE</span><h2>市场快照</h2></div><small>静态文件不连接实时行情</small></div>
+        <div class="markets">
+          <article class="market"><div class="market-head"><span>01</span><span>中国内地</span></div><h3>沪深 300</h3><strong>—</strong><p>— · 最近收盘</p></article>
+          <article class="market"><div class="market-head"><span>02</span><span>香港</span></div><h3>恒生指数</h3><strong>—</strong><p>— · 最近收盘</p></article>
+          <article class="market"><div class="market-head"><span>03</span><span>美国</span></div><h3>NASDAQ</h3><strong>—</strong><p>— · 最近收盘</p></article>
+          <article class="market"><div class="market-head"><span>04</span><span>日本</span></div><h3>Nikkei 225</h3><strong>—</strong><p>— · 最近收盘</p></article>
+          <article class="market"><div class="market-head"><span>05</span><span>韩国</span></div><h3>KOSPI</h3><strong>—</strong><p>— · 最近收盘</p></article>
+          <article class="market"><div class="market-head"><span>06</span><span>中国台湾</span></div><h3>加权指数</h3><strong>—</strong><p>— · 最近收盘</p></article>
+        </div>
+        <div class="section-title"><div><span class="eyebrow">LATEST REPORT</span><h2>报告阅读区</h2></div><small>完整站点支持自动生成与PDF归档</small></div>
+        <div class="empty"><strong>静态文件不包含后台报告数据</strong><p>GitHub Pages版本可展示已导出的报告，但不能自动抓取行情、生成新报告或保存PDF。</p></div>
+      </section>
+
+      <section class="view" id="ideas">
+        <div class="hero">
+          <div class="hero-copy"><span class="eyebrow">PUBLIC FUND EDITORIAL ENGINE</span><h2>从基民真实问题出发，讲清公募基金</h2><p>以有趣、反常识、能解决实际困惑的方式做专业科普；平台视频可以成为线索，涉及规模、收益、费用和持仓时回查原始资料。</p></div>
+          <div class="hero-count"><strong>8</strong><span>示例推荐</span><small>热点与常青内容混合</small></div>
+        </div>
+        <nav class="content-tabs" aria-label="选题工坊分区">
+          <button class="active" data-subview="daily"><strong>示例推荐</strong><small>8条</small></button>
+          <button data-subview="materials"><strong>素材库</strong><small>事实与线索</small></button>
+          <button data-subview="library"><strong>选题库</strong><small>4大类・8小类</small></button>
+          <button data-subview="production"><strong>制作看板</strong><small>静态演示</small></button>
+        </nav>
+
+        <div class="subview active" id="daily">
+          <div class="section-title"><div><span class="eyebrow">DAILY PICKS · EXAMPLE</span><h2>公募基金内容选题</h2></div><small>有趣但不失专业性</small></div>
+          <div class="idea-grid">
+            <article class="idea"><div class="idea-meta"><span class="pill">基金机制科普</span><span class="pill gold">常青</span></div><h3>基金限购100元，是经理嫌钱太多了吗？</h3><p>从容量、流动性和持有人公平三个角度解释限购，避免把限购简单理解成“看空后市”。</p><div class="scoreline"><span>综合 88</span><span>公众号</span><span>科普</span></div><details><summary>查看选题角度</summary><p>以“有钱也不收”的反差切入，再解释基金规模对策略执行的影响。</p></details></article>
+            <article class="idea"><div class="idea-meta"><span class="pill">投资认知</span><span class="pill gold">常青</span></div><h3>同一只基金，为什么有人赚钱、有人亏钱？</h3><p>基金净值相同，买入时点、持有周期和操作习惯不同，最终体验可以完全相反。</p><div class="scoreline"><span>综合 90</span><span>短视频</span><span>基民困惑</span></div><details><summary>查看选题角度</summary><p>用两个虚拟基民的时间线，讲清收益率与持有人收益的差别。</p></details></article>
+            <article class="idea"><div class="idea-meta"><span class="pill">产品科普</span><span class="pill gold">常青</span></div><h3>基金名字里的“增强”，到底增强了什么？</h3><p>指数增强不是给指数加杠杆，而是在跟踪误差约束下主动争取超额收益。</p><div class="scoreline"><span>综合 87</span><span>公众号</span><span>产品拆解</span></div><details><summary>查看选题角度</summary><p>从“增强”这个容易误解的词入手，解释基准、超额和跟踪误差。</p></details></article>
+            <article class="idea"><div class="idea-meta"><span class="pill">人物与行业</span><span class="pill gold">常青</span></div><h3>基金经理辞职后，你手里的基金会发生什么？</h3><p>真正需要观察的不只是明星经理离开，而是投研平台、交接安排和组合变化。</p><div class="scoreline"><span>综合 86</span><span>中长视频</span><span>行业故事</span></div><details><summary>查看选题角度</summary><p>用“主厨离职，餐厅还能不能吃”的类比讲清团队投研与个人能力。</p></details></article>
+            <article class="idea"><div class="idea-meta"><span class="pill">热点拆解</span><span class="pill gold">需核实</span></div><h3>短视频都在说红利基金，它真能一直“发红包”吗？</h3><p>红利策略追求的是高股息特征，不等于收益稳定，更不等于每天都有现金到账。</p><div class="scoreline"><span>综合 91</span><span>短视频</span><span>热点</span></div><details><summary>核验提示</summary><p>发布前应核对指数编制方案、基金定期报告及视频原始链接。</p></details></article>
+            <article class="idea"><div class="idea-meta"><span class="pill">组合科普</span><span class="pill gold">常青</span></div><h3>买了30只基金，为什么可能只买了一个市场？</h3><p>产品数量多不代表分散，底层持仓、风格和行业暴露可能高度重合。</p><div class="scoreline"><span>综合 92</span><span>公众号</span><span>实用</span></div><details><summary>查看选题角度</summary><p>用“30盘菜却都是土豆”的画面感解释伪分散，并给出三个检查步骤。</p></details></article>
+            <article class="idea"><div class="idea-meta"><span class="pill">净值机制</span><span class="pill gold">常青</span></div><h3>净值一天跌5%，基金经理到底做错了什么？</h3><p>单日下跌可能来自市场、行业集中度或个股事件，不能只凭一天净值判断管理能力。</p><div class="scoreline"><span>综合 89</span><span>短视频</span><span>机制</span></div><details><summary>查看选题角度</summary><p>以“先别急着找人背锅”为开场，拆解净值波动的三层原因。</p></details></article>
+            <article class="idea"><div class="idea-meta"><span class="pill">投资心理</span><span class="pill gold">常青</span></div><h3>从明星基金经理到“失踪人口”：基民为什么总在高点认识他们？</h3><p>关注度、历史业绩和申购行为常在行情后期同步升温，形成典型追涨循环。</p><div class="scoreline"><span>综合 93</span><span>公众号</span><span>趣味叙事</span></div><details><summary>查看选题角度</summary><p>通过一位“热搜型基金经理”的虚构经历，讲清注意力周期和业绩均值回归。</p></details></article>
+          </div>
+        </div>
+
+        <div class="subview" id="materials">
+          <div class="section-title"><div><span class="eyebrow">MATERIAL BANK</span><h2>素材库</h2></div><small>记录“发生了什么”</small></div>
+          <div class="library"><article><span class="count">01</span><h3>基金公告与定期报告</h3><p>用于核对规模、持仓、费用、基金经理变更和产品运作信息。</p></article><article><span class="count">02</span><h3>平台热议与用户问题</h3><p>天天基金、蚂蚁财富、雪球、视频平台与评论区可作为选题线索。</p></article><article><span class="count">03</span><h3>专业媒体与研究资料</h3><p>用于补充行业背景、市场解释和可读性，但关键数据仍需回查原始资料。</p></article></div>
+        </div>
+
+        <div class="subview" id="library">
+          <div class="section-title"><div><span class="eyebrow">IDEA LIBRARY</span><h2>选题库结构</h2></div><small>素材与选题分开管理</small></div>
+          <div class="library"><article><span class="pill">知识科普类</span><h3>产品、机制与宏观科普</h3><p>回答“它是什么、为什么这样运作”，降低公募基金理解门槛。</p></article><article><span class="pill">投资实用类</span><h3>筛选、评价与实操决策</h3><p>帮助基民看懂指标、检查组合并建立可执行的方法。</p></article><article><span class="pill">投资认知类</span><h3>策略方法与心理误区</h3><p>用反常识角度纠正常见认知偏差，避免把科普写成说明书。</p></article><article><span class="pill">热点启示类</span><h3>市场热点与历史启示</h3><p>热点必须保留证据链，常青科普则突出问题、观点和认知增量。</p></article></div>
+        </div>
+
+        <div class="subview" id="production">
+          <div class="section-title"><div><span class="eyebrow">PRODUCTION BOARD</span><h2>制作看板</h2></div><small>完整站点支持状态流转</small></div>
+          <div class="empty"><strong>静态展示版不保存制作进度</strong><p>正式站点中可以将选题依次推进到补充研究、大纲确认、视觉制作、审核、制作和发布。</p></div>
+        </div>
+      </section>
+
+      <section class="view" id="timeline">
+        <div class="hero">
+          <div class="hero-copy"><span class="eyebrow">YEAR IN REVIEW</span><h2>2026 中国金融行业重大事件时间线</h2><p>按时间梳理影响公募基金和资本市场的重要事件，保留权威正文与视频来源，为年终复盘提供证据底稿。</p></div>
+          <div class="hero-count"><strong>0</strong><span>已核验事件</span><small>等待年度素材沉淀</small></div>
+        </div>
+        <div class="section-title"><div><span class="eyebrow">2026 TIMELINE</span><h2>年度大事记</h2></div><small>只收录可回看的正文与视频</small></div>
+        <div class="timeline">
+          <article class="event"><div class="event-date">准备中</div><span class="node"></span><div class="event-card"><span class="pill">建立事件底稿</span><h3>2026年时间线尚未建立</h3><p>正式站点会在核验事件日期、影响、权威正文和权威视频后加入时间线。</p></div></article>
+        </div>
+      </section>
+
+      <div class="notice" id="static-notice">这是从现有平台整理的单文件静态展示版。按钮、标签切换和内容浏览可以使用，但不会连接数据库、行情接口或自动生成服务。</div>
+      <footer>对冲基金｜金融内容研究系统 · GitHub Pages 静态版</footer>
+    </main>
+  </div>
+
+  <script>
+    const metadata = {
+      report: ["每日行情报告", "行情、异动与买方结论"],
+      ideas: ["热点选题工坊", "公募基金文章与视频选题"],
+      timeline: ["年度金融大事记", "时间线、权威来源与视频"]
+    };
+
+    document.querySelectorAll("[data-view]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.view;
+        document.querySelectorAll("[data-view]").forEach((item) => item.classList.toggle("active", item === button));
+        document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === id));
+        document.getElementById("page-title").textContent = metadata[id][0];
+        document.getElementById("page-subtitle").textContent = metadata[id][1];
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll("[data-subview]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.subview;
+        document.querySelectorAll("[data-subview]").forEach((item) => item.classList.toggle("active", item === button));
+        document.querySelectorAll(".subview").forEach((view) => view.classList.toggle("active", view.id === id));
+      });
+    });
+
+    document.querySelectorAll("[data-static-action]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const notice = document.getElementById("static-notice");
+        notice.textContent = "这是静态HTML展示版，不能生成或刷新数据；请在完整站点中使用该功能。";
+        notice.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  </script>
+</body>
+</html>
